@@ -1,11 +1,12 @@
 // Lưu sẵn các file của app để mở được cả khi mất mạng.
 // Khi sửa code, tăng số phiên bản để máy người dùng tải bản mới.
-const CACHE = 'cholangtoi-v2';
+const CACHE = 'cholangtoi-v3';
 const ASSETS = [
   './',
   'index.html',
   'css/style.css',
   'js/store.js',
+  'js/vietqr.js',
   'js/app.js',
   'js/order-form.js',
   'js/orders.js',

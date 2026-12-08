@@ -74,38 +74,29 @@ const App = (() => {
     return `${order.code} ${stripAccents(order.customer.name)}`.toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 25).trim();
   }
 
-  function qrUrl(order) {
+  function payment(order) {
     const s = Store.state.settings;
-    const params = [
-      ['amount', order.total],
-      ['addInfo', transferNote(order)],
-      ['accountName', stripAccents(s.accountName).toUpperCase()],
-    ].map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
-    // Dùng thẳng .svg: link .png chỉ chuyển hướng sang .svg và không cho phép tải bằng script.
-    return `https://img.vietqr.io/image/${s.bankBin}-${encodeURIComponent(s.accountNo)}-compact2.svg?${params}`;
+    return {
+      bin: s.bankBin,
+      code: Store.BANKS.find(b => b.bin === s.bankBin)?.code || '',
+      account: s.accountNo,
+      name: stripAccents(s.accountName).toUpperCase(),
+      amount: order.total,
+      note: transferNote(order),
+    };
   }
 
-  // Vẽ ảnh QR (SVG) ra PNG để gửi được qua Zalo.
-  async function qrPng(order) {
-    const res = await fetch(qrUrl(order));
-    if (!res.ok) throw new Error('Không tải được mã QR (' + res.status + ')');
-    const svgUrl = URL.createObjectURL(new Blob([await res.text()], { type: 'image/svg+xml' }));
-    try {
-      const img = new Image();
-      img.src = svgUrl;
-      await img.decode();
-      const scale = 1080 / (img.naturalWidth || 540);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round((img.naturalWidth || 540) * scale);
-      canvas.height = Math.round((img.naturalHeight || 640) * scale);
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    } finally {
-      URL.revokeObjectURL(svgUrl);
-    }
+  const qrUrl = order => VietQR.imageUrl(payment(order));
+  const qrPng = order => VietQR.toPng(qrUrl(order));
+
+  // Trang thanh toán cho khách: bấm là mở app ngân hàng, không phải chụp lại mã QR.
+  function payUrl(order) {
+    const p = payment(order);
+    const params = new URLSearchParams({
+      s: Store.state.settings.shopName, o: order.code,
+      b: p.bin, c: p.code, k: bankName(p.bin), a: p.account, n: p.name, m: p.amount, t: p.note,
+    });
+    return new URL('pay.html?' + params, location.href).href;
   }
 
   function orderMessage(order) {
@@ -120,9 +111,12 @@ const App = (() => {
     lines.push('', `TỔNG: ${money(order.total)}`);
     if (order.status === 'paid') lines.push('✅ Đã thanh toán. Cảm ơn quý khách!');
     else lines.push(
-      `💳 Chuyển khoản: ${bankName(s.bankBin)} – ${s.accountNo} – ${s.accountName}`,
+      '',
+      `👉 Bấm link để chuyển khoản nhanh (tự mở app ngân hàng, điền sẵn số tiền):`,
+      payUrl(order),
+      '',
+      `Hoặc chuyển khoản: ${bankName(s.bankBin)} – ${s.accountNo} – ${s.accountName}`,
       `Nội dung: ${transferNote(order)}`,
-      `Mã QR: ${qrUrl(order)}`,
     );
     return lines.join('\n');
   }
@@ -206,7 +200,7 @@ const App = (() => {
 
   return {
     $, $$, money, qty, parseQty, parsePrice, esc, stripAccents, isToday, time, date,
-    toast, copyText, download, bankName, qrUrl, qrPng, orderMessage, showQr,
+    toast, copyText, download, bankName, qrUrl, qrPng, payUrl, orderMessage, showQr,
     register, showTab, refresh, start,
   };
 })();

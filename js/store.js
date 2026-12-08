@@ -3,25 +3,26 @@ const Store = (() => {
   const KEY = 'cholangtoi.v1';
   const SAMPLE_ACCOUNT = '0123456789';
 
+  // bin: mã dùng cho ảnh QR. code: mã viết tắt VietQR, dùng cho link mở app ngân hàng.
   const BANKS = [
-    { bin: '970422', name: 'MB Bank' },
-    { bin: '970436', name: 'Vietcombank' },
-    { bin: '970415', name: 'VietinBank' },
-    { bin: '970418', name: 'BIDV' },
-    { bin: '970405', name: 'Agribank' },
-    { bin: '970407', name: 'Techcombank' },
-    { bin: '970416', name: 'ACB' },
-    { bin: '970432', name: 'VPBank' },
-    { bin: '970423', name: 'TPBank' },
-    { bin: '970403', name: 'Sacombank' },
-    { bin: '970437', name: 'HDBank' },
-    { bin: '970441', name: 'VIB' },
-    { bin: '970443', name: 'SHB' },
-    { bin: '970426', name: 'MSB' },
-    { bin: '970448', name: 'OCB' },
-    { bin: '970440', name: 'SeABank' },
-    { bin: '970449', name: 'LPBank' },
-    { bin: '970431', name: 'Eximbank' },
+    { bin: '970422', code: 'mb', name: 'MB Bank' },
+    { bin: '970436', code: 'vcb', name: 'Vietcombank' },
+    { bin: '970415', code: 'icb', name: 'VietinBank' },
+    { bin: '970418', code: 'bidv', name: 'BIDV' },
+    { bin: '970405', code: 'vba', name: 'Agribank' },
+    { bin: '970407', code: 'tcb', name: 'Techcombank' },
+    { bin: '970416', code: 'acb', name: 'ACB' },
+    { bin: '970432', code: 'vpb', name: 'VPBank' },
+    { bin: '970423', code: 'tpb', name: 'TPBank' },
+    { bin: '970403', code: 'stb', name: 'Sacombank' },
+    { bin: '970437', code: 'hdb', name: 'HDBank' },
+    { bin: '970441', code: 'vib', name: 'VIB' },
+    { bin: '970443', code: 'shb', name: 'SHB' },
+    { bin: '970426', code: 'msb', name: 'MSB' },
+    { bin: '970448', code: 'ocb', name: 'OCB' },
+    { bin: '970440', code: 'seab', name: 'SeABank' },
+    { bin: '970449', code: 'lpb', name: 'LPBank' },
+    { bin: '970431', code: 'eib', name: 'Eximbank' },
   ];
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

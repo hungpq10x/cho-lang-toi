@@ -234,6 +234,30 @@ dialog::backdrop { background: rgba(20, 30, 20, .55); }
 #qr-img { width: 100%; max-width: 300px; height: auto; aspect-ratio: 1; background: var(--bg); border-radius: 10px; }
 .qr-info { font-size: .88rem; color: var(--muted); margin: 8px 0 12px; }
 
+/* ---------- Trang thanh toán cho khách ---------- */
+body.pay-page { padding-bottom: 24px; }
+.pay-page .toast { bottom: 24px; }
+.pay-sum { text-align: center; }
+.pay-sum .muted { margin: 0; }
+.pay-amount { font-size: 2.2rem; font-weight: 800; color: var(--green-dark); margin: 2px 0; }
+.pay-to { margin: 0; font-size: .92rem; }
+.app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; margin-bottom: 10px; }
+.app {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  color: var(--text); text-decoration: none; font-size: .74rem; line-height: 1.2;
+  padding: 8px 2px; border-radius: 12px; -webkit-tap-highlight-color: transparent;
+}
+.app:active { background: var(--green-soft); }
+.app img { width: 48px; height: 48px; border-radius: 12px; background: var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.btn-block { width: 100%; }
+.pay-tip { margin: 12px 0 0; font-size: .82rem; }
+.pay-qr { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto 12px; background: var(--bg); border-radius: 10px; }
+.copy-row { display: grid; grid-template-columns: 7.5em 1fr auto; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.copy-row:last-child { border-bottom: 0; }
+.copy-row span { color: var(--muted); }
+.copy-row b { word-break: break-word; }
+.copy-row:not(:has(button)) b { grid-column: span 2; }
+
 /* ---------- Thông báo ---------- */
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-b) + 90px); z-index: 50;
