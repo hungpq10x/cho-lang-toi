@@ -42,6 +42,8 @@ const VietQR = (() => {
   }
 
   // Danh sách app ngân hàng hỗ trợ, xếp theo lượt dùng. Lấy từ VietQR, lỗi mạng thì dùng danh sách dự phòng.
+  // Chỉ vài app nhận điền sẵn số tiền (autofill); các app khác chỉ mở được app.
+  const AUTOFILL = ['icb', 'bidv', 'mb', 'acb', 'ocb'];
   const FALLBACK = [
     ['icb', 'VietinBank iPay'], ['bidv', 'BIDV SmartBanking'], ['mb', 'MB Bank'], ['vcb', 'VCB Digibank'],
     ['vba', 'Agribank Plus'], ['tcb', 'Techcombank Mobile'], ['acb', 'ACB ONE'], ['vpb', 'VPBank NEO'],
@@ -58,7 +60,8 @@ const VietQR = (() => {
       console.warn('Không tải được danh sách app ngân hàng, dùng danh sách dự phòng', e);
     }
     return FALLBACK.map(([appId, appName]) => ({
-      appId, appName, autofill: 1,
+      appId, appName, autofill: AUTOFILL.includes(appId) ? 1 : 0,
+      deeplink: `https://dl.vietqr.io/pay?app=${appId}`,
       appLogo: `https://cdn.vietqr.io/bank-app-icon/${appId}-${platform}.webp`,
     }));
   }

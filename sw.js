@@ -1,6 +1,6 @@
 // Lưu sẵn các file của app để mở được cả khi mất mạng.
 // Khi sửa code, tăng số phiên bản để máy người dùng tải bản mới.
-const CACHE = 'cholangtoi-v3';
+const CACHE = 'cholangtoi-v4';
 const ASSETS = [
   './',
   'index.html',

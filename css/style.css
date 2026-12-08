@@ -250,6 +250,15 @@ body.pay-page { padding-bottom: 24px; }
 .app:active { background: var(--green-soft); }
 .app img { width: 48px; height: 48px; border-radius: 12px; background: var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
 .btn-block { width: 100%; }
+.app-group { margin: 14px 0 2px; font-size: .95rem; color: var(--green-dark); }
+#group-auto .app-group { margin-top: 4px; }
+.app-group + .muted { margin: 0 0 8px; font-size: .84rem; }
+.steps-box { display: flex; flex-direction: column; gap: 10px; padding-top: 22px; }
+.steps-box h3 { margin: 0; }
+.steps-box .muted { margin: 0; }
+#steps-logo { align-self: center; width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+a.btn { text-decoration: none; text-align: center; box-sizing: border-box; }
+.steps-hint { font-size: .85rem; text-align: left; background: var(--bg); padding: 10px 12px; border-radius: 10px; }
 .pay-tip { margin: 12px 0 0; font-size: .82rem; }
 .pay-qr { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto 12px; background: var(--bg); border-radius: 10px; }
 .copy-row { display: grid; grid-template-columns: 7.5em 1fr auto; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }

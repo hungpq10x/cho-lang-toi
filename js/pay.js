@@ -58,23 +58,27 @@
   const copyValue = { acc: pay.account, amt: String(pay.amount), note: pay.note };
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy(copyValue[b.dataset.copy])));
 
-  $('#save-qr').addEventListener('click', async () => {
+  // Lưu ảnh QR vào máy. Trả về true nếu đã lưu (hoặc đã mở bảng chia sẻ có mục "Lưu ảnh").
+  async function saveQr() {
     try {
       const blob = await VietQR.toPng(qrSrc);
       const file = new File([blob], `QR-${order || 'thanh-toan'}.png`, { type: 'image/png' });
       // Trên điện thoại, nút chia sẻ có mục "Lưu ảnh"; trên máy tính thì tải file về.
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file] });
-        return;
+        return true;
       }
       const url = URL.createObjectURL(blob);
       Object.assign(document.createElement('a'), { href: url, download: file.name }).click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast('Đã tải ảnh QR');
+      toast('Đã lưu ảnh QR');
+      return true;
     } catch (e) {
-      if (e.name !== 'AbortError') toast('Không lưu được, hãy nhấn giữ vào ảnh để lưu');
+      if (e.name !== 'AbortError') toast('Không lưu được, hãy nhấn giữ vào ảnh QR bên dưới để lưu');
+      return false;
     }
-  });
+  }
+  $('#save-qr').addEventListener('click', saveQr);
 
   // Máy tính không mở được app ngân hàng: đưa mã QR lên trước để quét bằng điện thoại.
   const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
@@ -88,20 +92,55 @@
 
   const platform = /iPhone|iPad|iPod|Mac/i.test(navigator.userAgent) ? 'ios' : 'android';
   const returnUrl = location.origin + location.pathname;
-  const SHOW = 8;
+  const SHOW_OTHER = 8;
+  const appName = a => String(a.appName || a.appId).replace(/[‪-‮]/g, '');
+  const tile = (a, href, extra) => `<a class="app${extra ? ' hidden extra' : ''}" href="${esc(href)}" rel="noopener" data-app="${esc(a.appId)}">
+      <img src="${esc(a.appLogo)}" alt="" width="48" height="48" loading="lazy">
+      <span>${esc(appName(a))}</span>
+    </a>`;
+
+  // Hộp hướng dẫn 2 bước cho app không điền sẵn.
+  const dialog = $('#steps-dialog');
+  const stepOpen = $('#step-open');
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog || e.target.closest('[data-close]')) dialog.close();
+  });
+  $('#step-save').addEventListener('click', async () => {
+    if (await saveQr()) {
+      $('#step-save').classList.remove('btn-primary');
+      stepOpen.classList.add('btn-primary');
+    }
+  });
+  function showSteps(a) {
+    $('#steps-logo').src = a.appLogo;
+    $('#steps-title').textContent = `Chuyển khoản bằng ${appName(a)}`;
+    stepOpen.textContent = `2. Mở app ${appName(a)}`;
+    stepOpen.href = a.deeplink || `https://dl.vietqr.io/pay?app=${encodeURIComponent(a.appId)}`;
+    $('#step-save').classList.add('btn-primary');
+    stepOpen.classList.remove('btn-primary');
+    dialog.showModal();
+  }
 
   VietQR.bankApps(platform).then(apps => {
-    // App có điền sẵn lên trước; app chỉ mở được (không điền sẵn) để cuối.
-    const sorted = [...apps.filter(a => a.autofill), ...apps.filter(a => !a.autofill)];
-    $('#apps').innerHTML = sorted.map((a, i) => {
-      const href = a.autofill ? VietQR.appLink(a.appId, pay, returnUrl) : a.deeplink;
-      const name = String(a.appName || a.appId).replace(/[‪-‮]/g, '');
-      return `<a class="app${i >= SHOW ? ' hidden extra' : ''}" href="${esc(href)}" rel="noopener">
-        <img src="${esc(a.appLogo)}" alt="" width="48" height="48" loading="lazy">
-        <span>${esc(name)}</span>
-      </a>`;
-    }).join('');
-    if (sorted.length > SHOW) {
+    const auto = apps.filter(a => a.autofill);
+    // Đưa các ngân hàng nhiều người dùng lên đầu, phần còn lại giữ thứ tự của VietQR.
+    const POPULAR = ['vcb', 'tcb', 'vba', 'tpb', 'vpb', 'stb', 'vib-2', 'hdb'];
+    const rank = a => { const i = POPULAR.indexOf(a.appId); return i < 0 ? POPULAR.length : i; };
+    const other = apps.filter(a => !a.autofill).map((a, i) => [a, i])
+      .sort(([a, i], [b, j]) => rank(a) - rank(b) || i - j).map(([a]) => a);
+    $('#apps-auto').innerHTML = auto.map(a => tile(a, VietQR.appLink(a.appId, pay, returnUrl))).join('');
+    $('#apps-other').innerHTML = other.map((a, i) => tile(a, a.deeplink || '#', i >= SHOW_OTHER)).join('');
+    $('#group-auto').classList.toggle('hidden', !auto.length);
+    $('#group-other').classList.toggle('hidden', !other.length);
+
+    $('#apps-other').addEventListener('click', e => {
+      const link = e.target.closest('.app');
+      if (!link) return;
+      e.preventDefault();
+      showSteps(other.find(a => a.appId === link.dataset.app));
+    });
+
+    if (other.length > SHOW_OTHER) {
       const more = $('#more-apps');
       more.classList.remove('hidden');
       more.addEventListener('click', () => {

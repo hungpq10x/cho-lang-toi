@@ -112,7 +112,7 @@ const App = (() => {
     if (order.status === 'paid') lines.push('✅ Đã thanh toán. Cảm ơn quý khách!');
     else lines.push(
       '',
-      `👉 Bấm link để chuyển khoản nhanh (tự mở app ngân hàng, điền sẵn số tiền):`,
+      `👉 Bấm link để chuyển khoản nhanh, không cần gõ số tài khoản:`,
       payUrl(order),
       '',
       `Hoặc chuyển khoản: ${bankName(s.bankBin)} – ${s.accountNo} – ${s.accountName}`,

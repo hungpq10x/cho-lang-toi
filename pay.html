@@ -31,9 +31,17 @@
 
     <div class="card" id="apps-card">
       <h2>1. Chọn app ngân hàng của bạn</h2>
-      <p class="muted">App sẽ mở ra với số tiền và nội dung đã điền sẵn, bạn chỉ cần kiểm tra và xác nhận.</p>
-      <div class="app-grid" id="apps"></div>
-      <button type="button" class="btn btn-block hidden" id="more-apps">Ngân hàng khác ▾</button>
+      <div id="group-auto">
+        <h3 class="app-group">Tự điền sẵn số tiền</h3>
+        <p class="muted">Bấm vào là app mở ra, đã điền sẵn số tiền và nội dung. Bạn chỉ cần xác nhận.</p>
+        <div class="app-grid" id="apps-auto"></div>
+      </div>
+      <div id="group-other">
+        <h3 class="app-group">Ngân hàng khác</h3>
+        <p class="muted">Các app này chưa cho điền sẵn. Bấm vào để xem cách chuyển nhanh bằng ảnh QR.</p>
+        <div class="app-grid" id="apps-other"></div>
+        <button type="button" class="btn btn-block hidden" id="more-apps">Xem thêm ngân hàng ▾</button>
+      </div>
       <p class="muted pay-tip">Nếu bấm mà app không mở: chạm dấu <b>⋯</b> góc trên, chọn <b>Mở bằng trình duyệt</b> rồi bấm lại.</p>
     </div>
 
@@ -57,6 +65,19 @@
   <main id="invalid" class="hidden">
     <div class="card"><p class="empty">Link thanh toán không đúng hoặc bị thiếu. Bạn nhắn lại cho shop để lấy link mới nhé.</p></div>
   </main>
+
+  <!-- Hướng dẫn cho app không điền sẵn: lưu ảnh QR trước, rồi mở app chọn ảnh -->
+  <dialog id="steps-dialog">
+    <div class="qr-box steps-box">
+      <button type="button" class="qr-close" data-close aria-label="Đóng">✕</button>
+      <img id="steps-logo" alt="" width="56" height="56">
+      <h3 id="steps-title"></h3>
+      <p class="muted">App này chưa cho điền sẵn số tiền. Làm 2 bước, không cần gõ gì:</p>
+      <button type="button" class="btn btn-primary btn-block" id="step-save">1. Lưu ảnh QR vào máy</button>
+      <a class="btn btn-block" id="step-open" rel="noopener">2. Mở app</a>
+      <p class="muted steps-hint">Trong app, chọn <b>Quét QR</b> → bấm biểu tượng <b>ảnh</b> → chọn ảnh QR vừa lưu. Số tiền và nội dung sẽ tự điền.</p>
+    </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
